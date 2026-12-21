@@ -10,6 +10,7 @@ export const env = createEnv({
       .min(1, 'DISCORD_APPLICATION_ID is required'),
     DISCORD_GUILD_ID: z.string().optional(),
     DATABASE_URL: z.string().optional(),
+    MOD_LOG_CHANNEL_ID: z.string().optional(),
     LOG_LEVEL: z
       .enum(['debug', 'info', 'warn', 'error'])
       .optional()

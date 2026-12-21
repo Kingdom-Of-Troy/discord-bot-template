@@ -4,6 +4,7 @@ import {
   SlashCommandBuilder
 } from 'discord.js';
 import type { Command } from '@/types';
+import { closeCases } from '@/utils/ban-cases';
 import { reply } from '@/utils/moderation';
 
 export const command: Command<ChatInputCommandInteraction> = {
@@ -17,16 +18,19 @@ export const command: Command<ChatInputCommandInteraction> = {
     )
     .addStringOption((o) => o.setName('reason').setDescription('Reason')),
   execute: async (interaction) => {
+    const guild = interaction.guild;
     const id = interaction.options.getString('user_id', true).trim();
     const reason = interaction.options.getString('reason') ?? undefined;
     try {
-      await interaction.guild?.members.unban(id, reason);
-      await reply(interaction, `Unbanned <@${id}>.`);
+      await guild?.members.unban(id, reason);
     } catch {
-      await reply(
+      return void (await reply(
         interaction,
         'That user is not banned (or the ID is invalid).'
-      );
+      ));
     }
+    // Stops an older temporary ban from lifting a later ban on its own.
+    if (guild) await closeCases(guild.id, id);
+    await reply(interaction, `Unbanned <@${id}>.`);
   }
 };
